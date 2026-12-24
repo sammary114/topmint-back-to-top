@@ -1,0 +1,10 @@
+{
+  "name": "TopMint Back to Top",
+  "blocks": {
+    "back_to_top": {
+      "name": "TopMint Back to Top",
+      "aria_label": "Back to top",
+      "progress_label": "Reading progress"
+    }
+  }
+}

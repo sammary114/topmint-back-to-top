@@ -1,0 +1,235 @@
+{% liquid
+  assign cfg = app.metafields.topmint_back_to_top.settings.value
+
+  assign is_active = true
+  if cfg != blank and cfg.active == false
+    assign is_active = false
+  endif
+%}
+
+{% if is_active %}
+  {% liquid
+    assign show_on_desktop = true
+    if cfg != blank and cfg.showOnDesktop == false
+      assign show_on_desktop = false
+    endif
+
+    assign show_on_mobile = true
+    if cfg != blank and cfg.showOnMobile == false
+      assign show_on_mobile = false
+    endif
+
+    assign position = cfg.position | default: 'bottom-right'
+    assign offset_x = cfg.offsetX | default: 24
+    assign offset_y = cfg.offsetY | default: 24
+    assign z_index = cfg.zIndex | default: 999
+    assign show_after_px = cfg.showAfterPx | default: 300
+
+    assign shape = cfg.shape | default: 'circle'
+    assign size = cfg.size | default: 'medium'
+    assign icon = cfg.icon | default: 'arrow-up'
+    assign button_text = cfg.buttonText | default: '' | strip
+    assign bg_color = cfg.bgColor | default: '#111827'
+    assign icon_color = cfg.iconColor | default: '#ffffff'
+    assign border_color = cfg.borderColor | default: '#111827'
+    assign border_width = cfg.borderWidth | default: 0
+    assign shadow = cfg.shadow | default: 'soft'
+
+    assign scroll_behavior = cfg.scrollBehavior | default: 'smooth'
+    assign entrance_animation = cfg.entranceAnimation | default: 'fade'
+    assign hover_effect = cfg.hoverEffect | default: 'lift'
+
+    assign progress_enabled = true
+    if cfg != blank and cfg.progressEnabled == false
+      assign progress_enabled = false
+    endif
+    assign progress_style = cfg.progressStyle | default: 'ring'
+    assign progress_color = cfg.progressColor | default: '#10b981'
+    assign progress_track_color = cfg.progressTrackColor | default: '#e5e7eb'
+    assign progress_height = cfg.progressHeight | default: 3
+
+    assign show_percentage = false
+    if cfg.showPercentage == true
+      assign show_percentage = true
+    endif
+
+    assign btn_px = 48
+    assign icon_px = 20
+    if size == 'small'
+      assign btn_px = 40
+      assign icon_px = 18
+    elsif size == 'large'
+      assign btn_px = 56
+      assign icon_px = 24
+    endif
+
+    assign radius = '999px'
+    if shape == 'square'
+      assign radius = '0px'
+    elsif shape == 'rounded'
+      assign radius = '12px'
+    endif
+
+    assign shadow_css = 'none'
+    if shadow == 'soft'
+      assign shadow_css = '0 8px 24px rgba(15, 23, 42, 0.16)'
+    elsif shadow == 'strong'
+      assign shadow_css = '0 14px 32px rgba(15, 23, 42, 0.28)'
+    endif
+
+    assign show_ring = false
+    assign show_top_bar = false
+    if progress_enabled
+      if progress_style == 'ring' or progress_style == 'both'
+        assign show_ring = true
+      endif
+      if progress_style == 'top-bar' or progress_style == 'both'
+        assign show_top_bar = true
+      endif
+    endif
+  %}
+
+  {% if show_top_bar %}
+    <div
+      id="topmint-btt-bar"
+      class="topmint-btt-bar"
+      role="progressbar"
+      aria-label="{{ 'blocks.back_to_top.progress_label' | t }}"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      style="
+        --tm-bar-height: {{ progress_height }}px;
+        --tm-bar-color: {{ progress_color }};
+        --tm-bar-track: {{ progress_track_color }};
+        --tm-z: {{ z_index }};
+      "
+    >
+      <div id="topmint-btt-bar-fill" class="topmint-btt-bar__fill"></div>
+    </div>
+  {% endif %}
+
+  <button
+    type="button"
+    id="topmint-btt-btn"
+    class="topmint-btt-btn topmint-btt-btn--{{ entrance_animation }} topmint-btt-btn--hover-{{ hover_effect }}{% if button_text != blank %} topmint-btt-btn--has-text{% endif %}{% unless show_on_desktop %} topmint-btt-btn--hide-desktop{% endunless %}{% unless show_on_mobile %} topmint-btt-btn--hide-mobile{% endunless %}"
+    aria-label="{{ 'blocks.back_to_top.aria_label' | t }}"
+    aria-hidden="true"
+    tabindex="-1"
+    data-show-after="{{ show_after_px }}"
+    data-scroll-behavior="{{ scroll_behavior }}"
+    data-show-ring="{{ show_ring }}"
+    data-show-bar="{{ show_top_bar }}"
+    data-show-pct="{{ show_percentage }}"
+    style="
+      --tm-size: {{ btn_px }}px;
+      --tm-icon-size: {{ icon_px }}px;
+      --tm-radius: {{ radius }};
+      --tm-bg: {{ bg_color }};
+      --tm-color: {{ icon_color }};
+      --tm-border-color: {{ border_color }};
+      --tm-border-width: {{ border_width }}px;
+      --tm-shadow: {{ shadow_css }};
+      --tm-offset-x: {{ offset_x }}px;
+      --tm-offset-y: {{ offset_y }}px;
+      --tm-z: {{ z_index }};
+      --tm-progress-color: {{ progress_color }};
+      --tm-progress-track: {{ progress_track_color }};
+      {% if position == 'bottom-left' %}left: {{ offset_x }}px; right: auto;{% else %}right: {{ offset_x }}px; left: auto;{% endif %}
+    "
+  >
+    {% if show_ring %}
+      <svg
+        class="topmint-btt-btn__ring"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        {% if shape == 'circle' and button_text == blank %}
+          <circle
+            class="topmint-btt-btn__ring-track"
+            cx="50"
+            cy="50"
+            r="46"
+            pathLength="100"
+          />
+          <circle
+            id="topmint-btt-ring-value"
+            class="topmint-btt-btn__ring-value"
+            cx="50"
+            cy="50"
+            r="46"
+            pathLength="100"
+          />
+        {% else %}
+          <rect
+            class="topmint-btt-btn__ring-track"
+            x="3"
+            y="3"
+            width="94"
+            height="94"
+            rx="{% if shape == 'square' %}0{% elsif shape == 'rounded' %}22{% else %}47{% endif %}"
+            ry="{% if shape == 'square' %}0{% elsif shape == 'rounded' %}22{% else %}47{% endif %}"
+            pathLength="100"
+          />
+          <rect
+            id="topmint-btt-ring-value"
+            class="topmint-btt-btn__ring-value"
+            x="3"
+            y="3"
+            width="94"
+            height="94"
+            rx="{% if shape == 'square' %}0{% elsif shape == 'rounded' %}22{% else %}47{% endif %}"
+            ry="{% if shape == 'square' %}0{% elsif shape == 'rounded' %}22{% else %}47{% endif %}"
+            pathLength="100"
+          />
+        {% endif %}
+      </svg>
+    {% endif %}
+
+    <span class="topmint-btt-btn__content">
+      <svg
+        class="topmint-btt-btn__icon"
+        width="{{ icon_px }}"
+        height="{{ icon_px }}"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        {% case icon %}
+          {% when 'chevron-up' %}
+            <polyline points="6 15 12 9 18 15" />
+          {% when 'double-chevron' %}
+            <polyline points="7 12 12 7 17 12" />
+            <polyline points="7 17 12 12 17 17" />
+          {% when 'triangle-up' %}
+            <path d="M12 7l6 9H6l6-9z" fill="currentColor" stroke="none" />
+          {% else %}
+            <line x1="12" y1="19" x2="12" y2="5" />
+            <polyline points="5 12 12 5 19 12" />
+        {% endcase %}
+      </svg>
+      {% if button_text != blank %}
+        <span class="topmint-btt-btn__text">{{ button_text | escape }}</span>
+      {% endif %}
+    </span>
+
+    {% if show_percentage %}
+      <span id="topmint-btt-pct" class="topmint-btt-btn__pct" aria-hidden="true">0%</span>
+    {% endif %}
+  </button>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:blocks.back_to_top.name",
+  "target": "body",
+  "stylesheet": "back-to-top.css",
+  "javascript": "back-to-top.js",
+  "settings": []
+}
+{% endschema %}
